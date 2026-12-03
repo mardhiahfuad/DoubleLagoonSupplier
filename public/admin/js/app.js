@@ -11,6 +11,7 @@ const PAGES = [
   { id: 'kolam', label: 'Kolam & Stok', load: () => import('./pages/cages.js') },
   { id: 'pelanggan', label: 'Pelanggan', load: () => import('./pages/customers.js') },
   { id: 'pesanan', label: 'Pesanan', load: () => import('./pages/orders.js') },
+  { id: 'tuaian', label: 'Tuaian', load: () => import('./pages/harvest.js') },
   { id: 'tetapan', label: 'Tetapan', load: () => import('./pages/settings.js'), adminOnly: true },
 ];
 

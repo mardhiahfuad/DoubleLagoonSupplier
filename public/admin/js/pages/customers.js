@@ -6,7 +6,8 @@ import { parseRM, formatRM } from '../money.js';
 import { covers } from '../pricing.js';
 
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD ikut waktu tempatan
-const opt = (map) => Object.entries(map).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
+let HIDDEN = new Set(); // id spesies/saiz yang dinyahaktifkan: tidak muncul dalam pilihan baharu
+const opt = (map) => Object.entries(map).filter(([id]) => !HIDDEN.has(id)).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
 const note = (box, text, ok = false) => {
   box.innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}" role="${ok ? 'status' : 'alert'}">${esc(text)}</div>`;
 };
@@ -20,6 +21,7 @@ export async function render(el, selectedId = null) {
   const toMap = (s) => Object.fromEntries(s.docs.map((d) => [d.id, d.data().name]));
   const species = toMap(spSnap);
   const sizes = toMap(szSnap);
+  HIDDEN = new Set([...spSnap.docs, ...szSnap.docs].filter((d) => d.data().isActive === false).map((d) => d.id));
   const customers = cSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
     .sort((a, b) => a.name.localeCompare(b.name));
 

@@ -6,7 +6,8 @@ import { startBatch, recordMovement, closeBatch } from '../stockops.js';
 import { MOVEMENT } from '../stock.js';
 
 const STATUS_LABEL = { AVAILABLE: 'Kosong', OCCUPIED: 'Berisi', MAINTENANCE: 'Penyelenggaraan' };
-const opt = (map, sel) => Object.entries(map).map(([id, n]) =>
+let HIDDEN = new Set(); // id spesies/saiz yang dinyahaktifkan: tidak muncul dalam pilihan baharu
+const opt = (map, sel) => Object.entries(map).filter(([id]) => !HIDDEN.has(id)).map(([id, n]) =>
   `<option value="${esc(id)}"${id === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
 
 export async function render(el, selectedId = null) {
@@ -18,6 +19,7 @@ export async function render(el, selectedId = null) {
   ]);
   const toMap = (snap) => Object.fromEntries(snap.docs.map((d) => [d.id, d.data().name]));
   const species = toMap(speciesSnap);
+  HIDDEN = new Set([...speciesSnap.docs, ...sizesSnap.docs].filter((d) => d.data().isActive === false).map((d) => d.id));
   const sizes = toMap(sizesSnap);
   const batches = Object.fromEntries(batchSnap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));
   const cages = cagesSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
