@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function profilePath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+    function isStaff() {
+      return signedIn() && exists(profilePath())
+        && get(profilePath()).data.isActive == true;
+    }
+    function isAdmin() {
+      return isStaff() && get(profilePath()).data.role == 'ADMIN';
+    }
+
+    // Pengguna: baca profil sendiri; admin urus semua
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Kandungan laman awam: sesiapa boleh baca, admin sahaja tulis
+    match /publicContent/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Pertanyaan awam: sesiapa boleh hantar (dengan semakan), staf sahaja baca
+    match /enquiries/{id} {
+      allow create: if request.resource.data.keys().hasOnly(
+          ['name', 'phone', 'species', 'estimate', 'deliveryDate',
+           'destination', 'remarks', 'createdAt', 'status'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
+        && request.resource.data.phone.size() <= 30
+        && (!('remarks' in request.resource.data)
+            || request.resource.data.remarks.size() <= 1000)
+        && request.resource.data.status == 'BARU';
+      allow read, update: if isStaff();
+      allow delete: if false;
+    }
+
+    // Log audit: tambah sahaja
+    match /auditLogs/{id} {
+      allow create: if isStaff();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Bayaran dan pergerakan stok: tambah sahaja
+    match /payments/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff()
+        && request.resource.data.amountSen is int
+        && request.resource.data.amountSen > 0;
+      allow update, delete: if false;
+    }
+    match /stockMovements/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff()
+        && request.resource.data.quantity is int
+        && request.resource.data.quantity >= 0;
+      allow update, delete: if false;
+    }
+
+    // Tetapan: staf baca, admin tulis
+    match /{col}/{id} {
+      allow read: if isStaff() && col in
+        ['fishSpecies', 'sizeCategories', 'vehicles', 'workers', 'expenseCategories'];
+      allow create, update: if isAdmin() && col in
+        ['fishSpecies', 'sizeCategories', 'vehicles', 'workers', 'expenseCategories'];
+    }
+
+    // Rekod operasi: staf baca/tulis; tiada padam (guna arkib)
+    match /{col}/{id} {
+      allow read, create, update: if isStaff() && col in
+        ['cages', 'fishBatches', 'gradingRecords', 'customers', 'customerPrices',
+         'salesOrders', 'orderItems', 'harvests', 'deliveries', 'deliveryItems',
+         'invoices', 'suppliers', 'purchases', 'purchaseItems', 'expenses',
+         'workerPayments'];
+    }
+  }
+}
