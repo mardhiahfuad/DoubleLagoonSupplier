@@ -43,3 +43,9 @@ input, select, textarea { font: inherit; width: 100%; min-height: 48px; padding:
 .row small { color: var(--muted); }
 .row.off { opacity: .6; }
 .row[aria-pressed="true"] { border: 2px solid var(--brand); background: #eaf4f8; }
+
+.tag.PENDING { color: var(--warn); } .tag.CONFIRMED { color: var(--brand); } .tag.HARVESTED { color: var(--brand); }
+.tag.IN_TRANSIT { color: var(--brand); } .tag.DELIVERED { color: var(--ok); } .tag.COMPLETED { color: var(--ok); }
+.tag.CANCELLED { color: var(--bad); }
+.itemrow { background: #f9fbfc; }
+.itemrow .info { font-size: .95rem; }
