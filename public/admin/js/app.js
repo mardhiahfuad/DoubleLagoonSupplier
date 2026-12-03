@@ -9,6 +9,7 @@ export const session = { user: null, profile: null };
 // Halaman: tambah di sini apabila siap. Setiap modul eksport render(el).
 const PAGES = [
   { id: 'kolam', label: 'Kolam & Stok', load: () => import('./pages/cages.js') },
+  { id: 'pelanggan', label: 'Pelanggan', load: () => import('./pages/customers.js') },
   { id: 'tetapan', label: 'Tetapan', load: () => import('./pages/settings.js'), adminOnly: true },
 ];
 
@@ -89,7 +90,7 @@ onAuthStateChanged(auth, async (user) => {
     const snap = await getDoc(doc(db, 'users', user.uid));
     if (!snap.exists() || snap.data().isActive !== true) {
       await signOut(auth);
-      return showLogin(`Akaun ini belum diberi akses. UID: ${user.uid} | E-mel: ${user.email}`);
+      return showLogin('Akaun ini belum diberi akses. Sila hubungi pemilik.');
     }
     session.user = user;
     session.profile = snap.data();

@@ -36,3 +36,10 @@ input, select, textarea { font: inherit; width: 100%; min-height: 48px; padding:
 .tag { display: inline-block; font-size: .8rem; font-weight: 700; padding: 0 .4rem; border-radius: 6px; border: 1px solid currentColor; }
 .tag.AVAILABLE { color: var(--ok); } .tag.OCCUPIED { color: var(--brand); } .tag.MAINTENANCE { color: var(--warn); }
 @media (min-width: 700px) { body { font-size: 17px; } }
+
+.list { display: grid; gap: .5rem; }
+.row { text-align: left; background: #fff; color: var(--ink); border: 1px solid var(--line); font-weight: 400; display: block; width: 100%; }
+.row b { display: block; }
+.row small { color: var(--muted); }
+.row.off { opacity: .6; }
+.row[aria-pressed="true"] { border: 2px solid var(--brand); background: #eaf4f8; }
