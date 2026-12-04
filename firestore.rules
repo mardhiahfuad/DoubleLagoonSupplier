@@ -70,6 +70,19 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Bil: angka tidak boleh diubah selepas dijana; hanya status dan jumlah bayaran dikemas kini
+    match /invoices/{id} {
+      allow read, create: if isStaff();
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus', 'paidSen']);
+      allow delete: if false;
+    }
+
+    // Kaunter nombor bil
+    match /counters/{id} {
+      allow read, write: if isStaff();
+    }
+
     // Tetapan: staf baca, admin tulis
     match /{col}/{id} {
       allow read: if isStaff() && col in
@@ -83,7 +96,7 @@ service cloud.firestore {
       allow read, create, update: if isStaff() && col in
         ['cages', 'fishBatches', 'gradingRecords', 'customers', 'customerPrices',
          'salesOrders', 'orderItems', 'harvests', 'deliveries', 'deliveryItems',
-         'invoices', 'suppliers', 'purchases', 'purchaseItems', 'expenses',
+         'suppliers', 'purchases', 'purchaseItems', 'expenses',
          'workerPayments'];
     }
   }

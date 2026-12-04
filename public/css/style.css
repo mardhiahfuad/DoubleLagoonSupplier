@@ -49,3 +49,10 @@ input, select, textarea { font: inherit; width: 100%; min-height: 48px; padding:
 .tag.CANCELLED { color: var(--bad); }
 .itemrow { background: #f9fbfc; }
 .itemrow .info { font-size: .95rem; }
+
+.tag.UNPAID { color: var(--bad); } .tag.PARTIAL { color: var(--warn); } .tag.PAID { color: var(--ok); }
+@media print {
+  header.top, nav.menu, .noprint, button { display: none !important; }
+  body { background: #fff; font-size: 14px; }
+  .card { border: 0; padding: 0; }
+}
