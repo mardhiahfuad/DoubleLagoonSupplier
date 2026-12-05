@@ -14,6 +14,7 @@ const PAGES = [
   { id: 'tuaian', label: 'Tuaian', load: () => import('./pages/harvest.js') },
   { id: 'penghantaran', label: 'Penghantaran', load: () => import('./pages/deliveries.js') },
   { id: 'bil', label: 'Bil & Bayaran', load: () => import('./pages/invoices.js') },
+  { id: 'pertanyaan', label: 'Pertanyaan', load: () => import('./pages/enquiries.js') },
   { id: 'tetapan', label: 'Tetapan', load: () => import('./pages/settings.js'), adminOnly: true },
 ];
 

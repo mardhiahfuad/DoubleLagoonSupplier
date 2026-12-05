@@ -56,3 +56,31 @@ input, select, textarea { font: inherit; width: 100%; min-height: 48px; padding:
   body { background: #fff; font-size: 14px; }
   .card { border: 0; padding: 0; }
 }
+
+.tag.BARU { color: var(--warn); } .tag.DIHUBUNGI { color: var(--brand); } .tag.SELESAI { color: var(--ok); }
+/* ---- laman awam ---- */
+.site-header { background: var(--brand-dark); color: #fff; padding: .75rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: 0; z-index: 5; }
+.site-header nav { display: flex; gap: .25rem; flex-wrap: wrap; }
+.site-header a { color: #fff; text-decoration: none; padding: .6rem .8rem; min-height: 44px; display: inline-flex; align-items: center; border-radius: 10px; }
+.site-header a.cta { background: #fff; color: var(--brand-dark); font-weight: 700; }
+.hero { background: linear-gradient(rgba(6,52,70,.82), rgba(8,68,91,.55)), url('/img/farm.jpg') center / cover no-repeat, var(--brand-dark); color: #fff; padding: 3rem 1rem 3.5rem; text-align: left; }
+.hero > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+.hero h1 { font-size: clamp(1.8rem, 6vw, 2.8rem); line-height: 1.15; margin-bottom: 1rem; }
+.hero .btn { background: #fff; color: var(--brand-dark); display: inline-flex; align-items: center; text-decoration: none; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 1rem; }
+.block { padding: 1.5rem 0; }
+.species-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; margin: .75rem 0; align-items: start; }
+.pill { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--brand); border-radius: 12px; padding: .9rem 1rem; font-weight: 600; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.site-footer { text-align: center; padding: 1.5rem 1rem 2rem; color: var(--muted); font-size: .95rem; }
+.site-footer a { color: var(--brand); }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+
+.gallery { columns: 2 150px; column-gap: .6rem; margin: .75rem 0; }
+.gallery figure { margin: 0 0 .6rem; break-inside: avoid; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.gallery img { display: block; width: 100%; height: auto; }
+.gallery figcaption, .species-card figcaption { padding: .5rem .75rem; font-weight: 600; font-size: .95rem; }
+.species-card { margin: 0; background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--brand); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.species-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.species-card figcaption { padding: .8rem 1rem; }
+@media (min-width: 700px) { .gallery { columns: 3 200px; } }

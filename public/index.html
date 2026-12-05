@@ -3,14 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DOUBLE LAGOON SUPPLIERS</title>
+  <title>DOUBLE LAGOON SUPPLIERS | Ikan segar dari Setiu, Terengganu</title>
+  <meta name="description" content="Penternak dan pembekal ikan siakap dan kerapu di Kampung Gong Batu, Setiu, Terengganu. Hantar pertanyaan untuk pesanan ikan segar.">
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
-  <main>
-    <h1>DOUBLE LAGOON SUPPLIERS</h1>
-    <p>Penternak dan pembekal ikan sejak 2002, Kampung Gong Batu, Setiu, Terengganu.</p>
-    <p class="muted">Laman penuh akan datang.</p>
+<body class="site">
+  <header class="site-header">
+    <strong>DOUBLE LAGOON SUPPLIERS</strong>
+    <nav aria-label="Menu laman">
+      <a href="#ikan">Ikan kami</a>
+      <a href="#galeri">Galeri</a>
+      <a href="#bil">Bil adil</a>
+      <a href="#hubungi" class="cta">Hubungi kami</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Ikan segar terus dari kolam kami di Setiu</h1>
+    <p>Penternak dan pembekal siakap dan kerapu di Kampung Gong Batu, Setiu, Terengganu, sejak 2002.
+       Untuk restoran, kolam pancing, penternak dan pemborong.</p>
+    <p><a class="btn" href="#hubungi">Hantar pertanyaan</a></p>
+  </section>
+
+  <main class="wrap">
+    <section id="ikan" class="block">
+      <h2>Ikan kami</h2>
+      <div class="species-grid" id="species" aria-live="polite"></div>
+      <p class="muted">Saiz dan ketersediaan bergantung pada stok semasa. Hubungi kami untuk pengesahan.</p>
+    </section>
+
+    <section id="galeri" class="block">
+      <h2>Dari kolam kami</h2>
+      <div class="gallery">
+        <figure><img src="/img/farm.jpg" width="1020" height="574" loading="lazy" alt="Sangkar ternakan ikan terapung di Setiu, Terengganu"><figcaption>Sangkar ternakan kami di Setiu</figcaption></figure>
+        <figure><img src="/img/grouper-deck.jpg" width="1032" height="774" loading="lazy" alt="Seekor ikan kerapu segar di atas lantai kayu"><figcaption>Kerapu hasil ternakan</figcaption></figure>
+        <figure><img src="/img/siakap.jpg" width="750" height="1000" loading="lazy" alt="Dua ekor ikan siakap segar"><figcaption>Siakap segar</figcaption></figure>
+        <figure><img src="/img/grouper-basket.jpg" width="809" height="1080" loading="lazy" alt="Dua ekor ikan kerapu besar dalam bakul"><figcaption>Hasil tuaian kerapu</figcaption></figure>
+        <figure><img src="/img/grouper-hand.jpg" width="809" height="1080" loading="lazy" alt="Ikan kerapu dalam jaring bersebelahan tapak tangan untuk menunjukkan saiz"><figcaption>Kerapu dari kolam kami</figcaption></figure>
+        <figure><img src="/img/grouper-basket2.jpg" width="809" height="1080" loading="lazy" alt="Ikan kerapu besar dalam bakul"><figcaption>Kerapu bersaiz besar</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="bil" class="block">
+      <h2>Bil yang adil</h2>
+      <p>Bil dikira daripada berat sebenar ikan yang sampai. Berat ikan mati semasa penghantaran ditolak,
+         dan harga dikunci mengikut senarai harga pelanggan semasa pesanan disahkan. Setiap bil dijana dengan nombor unik dan tidak boleh diubah selepas itu.</p>
+    </section>
+
+    <section id="hubungi" class="block">
+      <h2>Hantar pertanyaan</h2>
+      <p>Isi borang ini dan kami akan menghubungi anda.</p>
+      <div id="contact-extra"></div>
+      <form id="enq" class="card" novalidate>
+        <label for="name">Nama <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" autocomplete="name" maxlength="100" required>
+        <label for="phone">Nombor telefon <span aria-hidden="true">*</span></label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="contoh 012-3456789" required>
+        <label for="species-sel">Jenis ikan</label>
+        <select id="species-sel" name="species"><option value="">Belum pasti</option></select>
+        <label for="estimate">Anggaran kuantiti</label>
+        <input id="estimate" name="estimate" maxlength="100" placeholder="contoh 50 kg atau 100 ekor">
+        <label for="deliveryDate">Tarikh diperlukan</label>
+        <input id="deliveryDate" name="deliveryDate" type="date">
+        <label for="destination">Destinasi penghantaran</label>
+        <input id="destination" name="destination" maxlength="300" autocomplete="street-address">
+        <label for="remarks">Catatan</label>
+        <textarea id="remarks" name="remarks" rows="3" maxlength="1000"></textarea>
+        <div class="hp" aria-hidden="true"><label for="website">Jangan isi ruangan ini</label>
+          <input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <p><button type="submit" id="send" style="width:100%">Hantar pertanyaan</button></p>
+        <div id="enq-msg" role="status" aria-live="polite"></div>
+      </form>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <p>DOUBLE LAGOON SUPPLIERS | Kampung Gong Batu, Setiu, Terengganu</p>
+    <p><a href="/admin/">Log masuk staf</a></p>
+  </footer>
+  <script type="module" src="/js/public.js"></script>
 </body>
 </html>
