@@ -10,6 +10,7 @@ export const session = { user: null, profile: null };
 const PAGES = [
   { id: 'papan', label: 'Papan Pemuka', load: () => import('./pages/dashboard.js') },
   { id: 'kolam', label: 'Kolam & Stok', load: () => import('./pages/cages.js') },
+  { id: 'gred', label: 'Gred', load: () => import('./pages/grading.js') },
   { id: 'pelanggan', label: 'Pelanggan', load: () => import('./pages/customers.js') },
   { id: 'pesanan', label: 'Pesanan', load: () => import('./pages/orders.js') },
   { id: 'tuaian', label: 'Tuaian', load: () => import('./pages/harvest.js') },

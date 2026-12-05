@@ -101,7 +101,7 @@ async function showPanel(panel, cage, batch, species, sizes, reload) {
     <p><strong>Stok semasa: ${esc(batch.currentQty)} ekor</strong> <span class="muted">(mula: ${esc(batch.initialQty)})</span></p>
     <form id="mv">
       <label for="t">Jenis</label>
-      <select id="t">${Object.entries(MOVEMENT).filter(([k]) => k !== 'HARVEST')
+      <select id="t">${Object.entries(MOVEMENT).filter(([k, v]) => k !== 'HARVEST' && !v.system)
         .map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select>
       <label for="q">Bilangan (ekor)</label><input id="q" inputmode="numeric" required>
       <label for="r">Sebab (wajib untuk pelarasan)</label><input id="r" maxlength="200">
