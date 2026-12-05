@@ -8,6 +8,7 @@ export const session = { user: null, profile: null };
 
 // Halaman: tambah di sini apabila siap. Setiap modul eksport render(el).
 const PAGES = [
+  { id: 'papan', label: 'Papan Pemuka', load: () => import('./pages/dashboard.js') },
   { id: 'kolam', label: 'Kolam & Stok', load: () => import('./pages/cages.js') },
   { id: 'pelanggan', label: 'Pelanggan', load: () => import('./pages/customers.js') },
   { id: 'pesanan', label: 'Pesanan', load: () => import('./pages/orders.js') },
@@ -17,6 +18,7 @@ const PAGES = [
   { id: 'pertanyaan', label: 'Pertanyaan', load: () => import('./pages/enquiries.js') },
   { id: 'belanja', label: 'Belanja', load: () => import('./pages/costs.js') },
   { id: 'tetapan', label: 'Tetapan', load: () => import('./pages/settings.js'), adminOnly: true },
+  { id: 'laporan', label: 'Laporan', load: () => import('./pages/reports.js') },
 ];
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>

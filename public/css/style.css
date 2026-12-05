@@ -84,3 +84,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
 .species-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .species-card figcaption { padding: .8rem 1rem; }
 @media (min-width: 700px) { .gallery { columns: 3 200px; } }
+
+/* ---- laporan ---- */
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: left; white-space: nowrap; }
+th { background: #eef3f6; }
