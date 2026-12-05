@@ -4,13 +4,16 @@ import { doc, getDoc, addDoc, collection, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { buildEnquiry, waLink } from './enquiry.js';
 
-// Gambar bagi setiap jenis ikan (kunci = nama dalam huruf kecil). Tambah atau tukar gambar di sini.
+// Gambar bagi setiap jenis ikan (kunci = nama dalam huruf kecil). illus = ilustrasi (dipaparkan penuh, tidak dipotong).
 // Gambar mesti dalam folder public/img/ dan ialah gambar sendiri atau berlesen untuk digunakan.
 const SPECIES_PHOTOS = {
-  'siakap': '/img/siakap.jpg',
-  'siakap putih': '/img/siakap.jpg',
-  'kerapu': '/img/grouper-basket.jpg',
-  'kerapu bunga': '/img/grouper-deck.jpg',
+  'siakap': { src: '/img/siakap.jpg' },
+  'siakap putih': { src: '/img/siakap-putih.jpg', illus: true },
+  'siakap merah': { src: '/img/siakap-merah.jpg', illus: true },
+  'kerapu': { src: '/img/grouper-basket.jpg' },
+  'kerapu bunga': { src: '/img/kerapu-hijau.jpg', illus: true },   // kerapu bunga = kerapu hijau (hijau berbintik)
+  'kerapu hijau': { src: '/img/kerapu-hijau.jpg', illus: true },
+  'kerapu hybrid': { src: '/img/kerapu-coklat.jpg', illus: true },  // coklat berbunga
 };
 const DEFAULT_SPECIES = ['Siakap', 'Siakap putih', 'Siakap merah', 'Kerapu', 'Kerapu hybrid', 'Kerapu bunga'];
 const $ = (s) => document.querySelector(s);
@@ -19,30 +22,38 @@ const todayStr = () => new Date().toLocaleDateString('en-CA');
 function paintSpecies(list) {
   const wrap = $('#species');
   wrap.textContent = '';
-  // Gambar yang sama tidak diulang; kad bergambar dipaparkan dahulu, kad tanpa gambar kemudian.
-  const used = new Set();
-  const items = list.map((n) => {
-    const p = SPECIES_PHOTOS[n.trim().toLowerCase()];
-    const photo = p && !used.has(p) ? p : null;
-    if (photo) used.add(photo);
-    return { n, photo };
-  }).sort((a, b) => Number(!!b.photo) - Number(!!a.photo));
-  items.forEach(({ n, photo }) => {
+  list.forEach((n) => {
+    const info = SPECIES_PHOTOS[n.trim().toLowerCase()];
     const card = document.createElement('figure');
-    card.className = 'species-card';
-    if (photo) {
+    card.className = 's-fcard rv';
+    const ph = document.createElement('div');
+    ph.className = 'ph';
+    if (info) {
       const img = document.createElement('img');
-      img.src = photo; img.alt = `Ikan ${n}`; img.loading = 'lazy';
-      img.addEventListener('error', () => img.remove()); // jika gambar gagal, kad kekal dengan nama
-      card.appendChild(img);
-    }
+      img.src = info.src; img.alt = `Ikan ${n}`; img.loading = 'lazy';
+      if (info.illus) img.className = 'illus';
+      img.addEventListener('error', () => { ph.className = 'ph none'; ph.textContent = 'DLS'; });
+      ph.appendChild(img);
+    } else { ph.className = 'ph none'; ph.textContent = 'DLS'; }
     const cap = document.createElement('figcaption');
-    cap.textContent = n;
-    card.appendChild(cap);
+    const h = document.createElement('h3'); h.textContent = n;
+    const p = document.createElement('p'); p.textContent = 'Saiz dan ketersediaan mengikut stok semasa.';
+    const a = document.createElement('a'); a.href = '#hubungi'; a.textContent = 'Tanya harga';
+    a.addEventListener('click', () => { const sel = $('#species-sel'); if (sel) sel.value = n; });
+    cap.append(h, p, a);
+    card.append(ph, cap);
     wrap.appendChild(card);
   });
   const sel = $('#species-sel');
   list.forEach((n) => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+  observe();
+}
+
+function observe() {
+  const els = document.querySelectorAll('.rv:not(.in)');
+  if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  els.forEach((e) => io.observe(e));
 }
 
 async function loadContent() {
@@ -56,16 +67,19 @@ async function loadContent() {
         const box = $('#contact-extra');
         const tel = c.phone.trim();
         const p = document.createElement('p');
+        p.className = 's-actions';
         const a = document.createElement('a');
+        a.className = 's-btn ghost';
         a.href = `tel:${tel.replace(/[^\d+]/g, '')}`;
-        a.textContent = `Telefon: ${tel}`;
+        a.textContent = `Telefon ${tel}`;
         p.appendChild(a);
         const wa = waLink(tel);
         if (wa) {
-          p.appendChild(document.createTextNode(' | '));
           const w = document.createElement('a');
-          w.href = wa; w.textContent = 'WhatsApp'; w.rel = 'noopener';
+          w.className = 's-btn'; w.href = wa; w.textContent = 'WhatsApp'; w.target = '_blank'; w.rel = 'noopener';
           p.appendChild(w);
+          const hw = $('#hero-wa');
+          if (hw) { hw.href = wa; hw.target = '_blank'; hw.rel = 'noopener'; hw.hidden = false; }
         }
         box.appendChild(p);
       }
@@ -107,3 +121,4 @@ $('#enq').addEventListener('submit', async (ev) => {
 });
 
 loadContent();
+observe();

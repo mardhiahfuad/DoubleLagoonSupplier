@@ -5,6 +5,8 @@ import { recordPayment } from '../deliveryops.js';
 import { PAY_METHODS, PAY_STATUS_LABEL } from '../delivery.js';
 import { parseRM, formatRM, formatKg } from '../money.js';
 import { todayStr } from '../orders.js';
+import { billSheetHtml } from '../billsheet.js';
+import { BILL_HEADER } from '../billconfig.js';
 
 const note = (box, text, ok = false) => {
   box.innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}" role="${ok ? 'status' : 'alert'}">${esc(text)}</div>`;
@@ -62,7 +64,7 @@ export async function render(el, selectedId = null, filter = 'OPEN') {
       <b>Baki: ${esc(formatRM(outstanding))}</b></p>
     <h2>Bayaran</h2>
     ${pays.length ? `<ul>${pays.map((p) => `<li>${esc(p.paymentDate)}: ${esc(formatRM(p.amountSen))} (${esc(PAY_METHODS[p.method] ?? p.method)})${p.reference ? ' | Rujukan ' + esc(p.reference) : ''}${p.remarks ? ' | ' + esc(p.remarks) : ''}</li>`).join('')}</ul>` : '<p class="muted">Belum ada bayaran.</p>'}
-    <button type="button" id="print" class="secondary noprint">Cetak / simpan PDF</button>
+    <button type="button" id="print" class="secondary noprint">Cetak bil / simpan PDF</button>
     ${outstanding > 0 ? `<div class="noprint"><h2>Rekod bayaran</h2>
       <form id="pf">
         <label for="a">Jumlah (RM)</label><input id="a" inputmode="decimal" placeholder="contoh ${esc((outstanding / 100).toFixed(2))}" required>
@@ -73,8 +75,13 @@ export async function render(el, selectedId = null, filter = 'OPEN') {
         <label for="n">Catatan (pilihan)</label><input id="n" maxlength="200">
         <p><button type="submit">Simpan bayaran</button></p>
       </form><div id="pm"></div></div>` : '<p class="msg ok">Bil ini telah dibayar sepenuhnya.</p>'}
-  </div>`;
-  panel.querySelector('#print').addEventListener('click', () => window.print());
+  </div>
+  ${billSheetHtml({ inv, pays, species, sizes, header: BILL_HEADER, esc })}`;
+  panel.querySelector('#print').addEventListener('click', () => {
+    document.body.classList.add('print-bill');
+    window.addEventListener('afterprint', () => document.body.classList.remove('print-bill'), { once: true });
+    window.print();
+  });
   const f = panel.querySelector('#pf');
   if (f) {
     f.querySelector('#full').addEventListener('click', () => { f.a.value = (outstanding / 100).toFixed(2); });

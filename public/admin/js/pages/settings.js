@@ -1,6 +1,6 @@
 import { db } from '../firebase.js';
 import { session, esc } from '../app.js';
-import { collection, doc, getDocs, writeBatch, serverTimestamp }
+import { collection, doc, getDoc, getDocs, setDoc, writeBatch, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { SPECIES, SIZES, EXPENSE_CATEGORIES, VEHICLES, cageCodes } from '../seed.js';
 
@@ -24,6 +24,16 @@ const note = (box, text, ok = false) => {
   box.innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}" role="${ok ? 'status' : 'alert'}">${esc(text)}</div>`;
 };
 
+/** Salin senarai spesies aktif ke laman awam (publicContent/home). Laman awam tidak boleh baca data dalaman. */
+async function syncPublic() {
+  const snap = await getDocs(collection(db, 'fishSpecies'));
+  const species = snap.docs.map((d) => d.data()).filter((r) => r.isActive !== false)
+    .map((r) => String(r.name ?? '').trim()).filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+  await setDoc(doc(db, 'publicContent', 'home'), { species, updatedAt: serverTimestamp() }, { merge: true });
+  return species.length;
+}
+
 export async function render(el) {
   const data = {};
   await Promise.all(SECTIONS.map(async (s) => {
@@ -32,6 +42,8 @@ export async function render(el) {
       .sort((a, b) => String(a[s.key] ?? '').localeCompare(String(b[s.key] ?? '')));
   }));
 
+  let pubPhone = '';
+  try { const h = await getDoc(doc(db, 'publicContent', 'home')); pubPhone = h.exists() ? (h.data().phone ?? '') : ''; } catch { /* abaikan */ }
   el.innerHTML = `<h1>Tetapan</h1>
     <p class="muted">Tukar nama di sini selamat: batch, harga dan pesanan lama masih merujuk rekod yang sama. Item yang dinyahaktifkan tidak muncul dalam pilihan baharu tetapi sejarah kekal.</p>
     ${SECTIONS.map((s) => `
@@ -58,6 +70,15 @@ export async function render(el) {
       </form>
       <div class="sm"></div>
     </div>`).join('')}
+    <div class="card" id="pubcard">
+      <h2>Laman awam</h2>
+      <p class="muted">Senarai ikan di laman awam disalin automatik daripada Spesies ikan (yang aktif sahaja) setiap kali anda menyimpan.</p>
+      <label for="pubphone">Nombor telefon syarikat (untuk butang Telefon dan WhatsApp)</label>
+      <input id="pubphone" type="tel" maxlength="30" placeholder="contoh 012-3456789" value="${esc(pubPhone)}">
+      <p><button type="button" id="pubsave">Simpan nombor</button>
+         <button type="button" id="pubsync" class="secondary">Segerakkan senarai ikan sekarang</button></p>
+      <div id="pubmsg"></div>
+    </div>
     <div class="card">
       <h2>Muat data awal</h2>
       <p>Cipta kolam C01-C60 dan senarai contoh yang belum ada. Data sedia ada tidak ditimpa.</p>
@@ -91,6 +112,7 @@ export async function render(el) {
           b.update(doc(db, s.col, id), patch);
           audit(b, 'SETTING_UPDATE', id, { col: s.col, patch });
           await b.commit();
+          if (s.col === 'fishSpecies') await syncPublic();
           done();
         } catch (e) { note(msgBox, e.message); }
       });
@@ -102,6 +124,7 @@ export async function render(el) {
           b.update(doc(db, s.col, id), { isActive: nowActive });
           audit(b, nowActive ? 'SETTING_ACTIVATE' : 'SETTING_DEACTIVATE', id, { col: s.col });
           await b.commit();
+          if (s.col === 'fishSpecies') await syncPublic();
           done();
         } catch (e) { note(msgBox, e.message); }
       });
@@ -120,9 +143,22 @@ export async function render(el) {
         b.set(ref, rec);
         audit(b, 'SETTING_ADD', ref.id, { col: s.col, name: rec[s.key] });
         await b.commit();
+        if (s.col === 'fishSpecies') await syncPublic();
         done();
       } catch (e) { note(msgBox, e.message); }
     });
+  });
+
+  const pm = el.querySelector('#pubmsg');
+  el.querySelector('#pubsave').addEventListener('click', async () => {
+    const v = el.querySelector('#pubphone').value.trim();
+    if (v && !/^[\d\s+\-()]{7,20}$/.test(v)) return note(pm, 'Nombor telefon tidak sah.');
+    try { await setDoc(doc(db, 'publicContent', 'home'), { phone: v, updatedAt: serverTimestamp() }, { merge: true }); note(pm, 'Nombor disimpan.', true); }
+    catch (e) { note(pm, e.message); }
+  });
+  el.querySelector('#pubsync').addEventListener('click', async () => {
+    try { const n = await syncPublic(); note(pm, `Siap. ${n} jenis ikan dipaparkan di laman awam.`, true); }
+    catch (e) { note(pm, e.message); }
   });
 
   const out = el.querySelector('#out');
@@ -131,6 +167,7 @@ export async function render(el) {
     ev.target.disabled = true;
     try {
       const n = await seed();
+      await syncPublic();
       out.innerHTML = `<div class="msg ok">Siap. ${n} rekod baru dicipta.</div>`;
     } catch (e) {
       console.error(e);

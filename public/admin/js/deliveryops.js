@@ -88,7 +88,7 @@ export async function finalizeDelivery({ deliveryId, inputs }) {
       invoiceNumber: number, invoiceDate: todayStr(), orderId: d.orderId, deliveryId,
       customerId: d.customerId, customerName: d.customerName, destination: d.destination,
       lines: calc.lines.map((l) => ({
-        speciesId: l.speciesId, sizeId: l.sizeId, cageCode: l.cageCode, loadingG: l.loadingG,
+        speciesId: l.speciesId, sizeId: l.sizeId, cageCode: l.cageCode, loadingG: l.loadingG, harvestQty: l.harvestQty ?? null,
         deadQty: l.deadQty, deadG: l.deadG, billableG: l.billableG, priceSenPerKg: l.priceSenPerKg,
         grossSen: l.grossSen, deductionSen: l.deductionSen, finalSen: l.finalSen,
       })),
