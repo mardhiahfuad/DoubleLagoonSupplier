@@ -27,7 +27,7 @@ export async function render(el, selectedId = null) {
 
   if (!cages.length) {
     el.innerHTML = `<h1>Kolam & Stok</h1>
-      <div class="msg err">Tiada data kolam. Admin: buka <a href="#/tetapan">Tetapan</a> dan tekan "Muat data awal".</div>`;
+      <div class="msg err">Tiada data kolam. Sila hubungi pembangun untuk mencipta kolam C01 hingga C60.</div>`;
     return;
   }
 
